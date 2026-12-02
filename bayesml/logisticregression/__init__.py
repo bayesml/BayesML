@@ -73,7 +73,7 @@ The approximate predictive distribution is as follows:
 * :math:`y_{n+1}\in \{ 0, 1\}`: a new objective variable
 
 .. math::
-    p(y_{n+1} | \boldsymbol{x}^n, \boldsymbol{y}^n, \boldsymbol{x}_{n+1} ) = \sigma \left( \kappa(\sigma_\mathrm{p}^2) \mu_\mathrm{p} \right)^y \left\{ 1 - \sigma \left( \kappa(\sigma_\mathrm{p}^2) \mu_\mathrm{p} \right) \right\}^{1 - y},
+    p(y_{n+1} | \boldsymbol{x}^n, \boldsymbol{y}^n, \boldsymbol{x}_{n+1} ) = \sigma \left( \kappa(\sigma_\mathrm{p}^2) \mu_\mathrm{p} \right)^{y_{n+1}} \left\{ 1 - \sigma \left( \kappa(\sigma_\mathrm{p}^2) \mu_\mathrm{p} \right) \right\}^{1 - y_{n+1}},
 
 where :math:`\sigma_\mathrm{p}^2`, :math:`\mu_\mathrm{p}` are obtained from the hyperparameters of the approximate posterior distribution as follows:
 

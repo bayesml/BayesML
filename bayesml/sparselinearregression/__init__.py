@@ -15,7 +15,6 @@ The stochastic data generative model is as follows:
 * :math:`y \in \mathbb{R}`: an objective variable
 * :math:`\boldsymbol{\theta} \in \mathbb{R}^d`: a regression coefficient vector
 * :math:`\tau \in \mathbb{R}_{>0}`: a precision parameter
-* :math:`\boldsymbol{v} = (v_1, \ldots, v_d)^\top \in \mathbb{R}_{>0}^d`: latent scale variables
 
 .. math::
     p(y | \boldsymbol{x}, \boldsymbol{\theta}, \tau)
@@ -34,6 +33,7 @@ Prior Distribution
 
 The prior distribution is as follows:
 
+* :math:`\boldsymbol{v} = (v_1, \ldots, v_d)^\top \in \mathbb{R}_{>0}^d`: latent scale variables
 * :math:`\boldsymbol{\lambda}_0 = (\lambda_{0,1}, \ldots, \lambda_{0,d})^\top \in \mathbb{R}_{>0}^d`: a hyperparameter vector (Laplace regularization strength for each dimension)
 * :math:`\alpha_0 \in \mathbb{R}_{>0}`: a hyperparameter
 * :math:`\beta_0 \in \mathbb{R}_{>0}`: a hyperparameter
