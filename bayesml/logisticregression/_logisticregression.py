@@ -220,6 +220,14 @@ class GenModel(base.Generative):
     def visualize_model(self,sample_size=100,constant=True):
         """Visualize the stochastic data generative model and generated samples.
 
+        Supported cases are ``c_degree = 2`` with ``constant = True`` and
+        ``c_degree = 1`` with ``constant = False`` (the curve
+        :math:`\sigma(\boldsymbol{w}^\top \boldsymbol{x})` with samples), and
+        ``c_degree = 3`` with ``constant = True`` and ``c_degree = 2`` with
+        ``constant = False`` (a heat map of
+        :math:`\sigma(\boldsymbol{w}^\top \boldsymbol{x})` over the input plane
+        with samples).
+
         Parameters
         ----------
         sample_size : int, optional
