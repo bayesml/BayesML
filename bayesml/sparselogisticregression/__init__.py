@@ -178,5 +178,6 @@ Classes
 """
 
 from ._sparselogisticregression import GenModel
+from ._sparselogisticregression import LearnModel
 
-__all__ = ["GenModel"]
+__all__ = ["GenModel", "LearnModel"]

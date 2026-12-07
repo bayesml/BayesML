@@ -218,7 +218,7 @@ class GenModel(base.Generative):
         np.savez_compressed(filename, x=x, y=y)
 
     def visualize_model(self,sample_size=100,constant=True):
-        """Visualize the stochastic data generative model and generated samples.
+        r"""Visualize the stochastic data generative model and generated samples.
 
         Supported cases are ``c_degree = 2`` with ``constant = True`` and
         ``c_degree = 1`` with ``constant = False`` (the curve
@@ -764,7 +764,7 @@ class LearnModel(base.Posterior,base.PredictiveMixin):
             max_itr=1000,
             tolerance=1.0E-8,
             ):
-        """Update the hyperparameters of the posterior distribution using traning data.
+        """Predict a new data point and update the posterior sequentially.
 
         Parameters
         ----------

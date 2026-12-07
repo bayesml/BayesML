@@ -12,7 +12,7 @@ from scipy.special import gammaln, digamma
 import matplotlib.pyplot as plt
 
 from .. import base
-from .._exceptions import ParameterFormatError, DataFormatError, CriteriaError, ResultWarning
+from .._exceptions import ParameterFormatError, DataFormatError, CriteriaError, ResultWarning, ParameterFormatWarning
 from .. import _check
 
 _LOG_2PI = np.log(2.0*np.pi)
@@ -323,8 +323,6 @@ class GenModel(base.Generative):
 class LearnModel(base.Posterior, base.PredictiveMixin):
     r"""The posterior distribution and the predictive distribution.
 
-    Inference is performed by variational Bayes. The variational posterior is
-
     Parameters
     ----------
     c_degree : int
@@ -522,9 +520,14 @@ class LearnModel(base.Posterior, base.PredictiveMixin):
         hn_beta : float, optional
             A positive real number, by default ``None``.
         hn_as : numpy ndarray, optional
-            A vector of positive real numbers, by default ``None``.
+            Positive real numbers, by default ``None``.
+            If a single real number is input, it will be broadcasted.
+            It should coincide with ``self.h0_lambdas ** 2``, because the
+            variational lower bound ``vl`` is calculated under this assumption.
+            Otherwise, ``ParameterFormatWarning`` is raised.
         hn_bs : numpy ndarray, optional
-            A vector of positive real numbers, by default ``None``.
+            Positive real numbers, by default ``None``.
+            If a single real number is input, it will be broadcasted.
         """
         if hn_mu_vec is not None:
             _check.float_vec(hn_mu_vec, 'hn_mu_vec', ParameterFormatError)
@@ -549,6 +552,12 @@ class LearnModel(base.Posterior, base.PredictiveMixin):
         if hn_as is not None:
             _check.pos_floats(hn_as, 'hn_as', ParameterFormatError)
             self.hn_as[:] = hn_as
+            if not np.allclose(self.hn_as, self.h0_lambdas ** 2):
+                warnings.warn(
+                    "hn_as does not coincide with h0_lambdas ** 2. "
+                    "The variational lower bound vl will not be calculated correctly.",
+                    ParameterFormatWarning
+                )
         if hn_bs is not None:
             _check.pos_floats(hn_bs, 'hn_bs', ParameterFormatError)
             self.hn_bs[:] = hn_bs
@@ -643,8 +652,8 @@ class LearnModel(base.Posterior, base.PredictiveMixin):
 
     def _init_q_v_Ridge(self):
         # Using this method, initial mu and lambda are set to the Ridge solution
-        # with h0_lambdas as the regularization strength
-        self.hn_bs[:] = 1.0
+        # with h0_lambdas ** 2 as the regularization strength
+        self.hn_bs[:] = 1.0 / self.h0_lambdas ** 2
         self._calc_q_v_features()
 
     def _init_q_v_manual(self, initial_bs):
@@ -733,7 +742,7 @@ class LearnModel(base.Posterior, base.PredictiveMixin):
         init_type : str, optional
             Initialization method for the variational Bayesian method, by default ``'Ridge'``.
             This function supports the following values:
-            * ``'Ridge'`` : Initialize hn_mu_vec and hn_lambda_mat to the Ridge solution with h0_lambdas as the regularization strength.
+            * ``'Ridge'`` : Initialize hn_mu_vec and hn_lambda_mat to the Ridge solution with ``h0_lambdas ** 2`` as the regularization strength.
             * ``'OLS'`` : Initialize hn_mu_vec and hn_lambda_mat to the OLS solution.
             * ``'exponential_rv'`` : Randomly initialize hn_bs from an exponential distribution with scale 1.0.
             * ``'manual'`` : Manually set initial values of hn_bs. In this case, the argument ``initial_bs`` must be given.
@@ -779,6 +788,7 @@ class LearnModel(base.Posterior, base.PredictiveMixin):
                         raise ParameterFormatError(
                             "initial_bs must be given when init_type is 'manual'."
                         )
+                    _check.pos_floats(initial_bs, 'initial_bs', ParameterFormatError)
                     self._init_q_v_manual(initial_bs)
                 else:
                     raise ParameterFormatError(
@@ -1015,10 +1025,9 @@ class LearnModel(base.Posterior, base.PredictiveMixin):
             self,
             x,
             y,
+            loss='squared',
             max_itr=100,
-            num_init=10,
-            tolerance=1.0e-8,
-            loss='squared'):
+            tolerance=1.0e-8):
         """Predict a new data point and update the posterior sequentially.
 
         Note that ``update_posterior`` is called with ``warm_start=True`` inside this method.
@@ -1030,14 +1039,12 @@ class LearnModel(base.Posterior, base.PredictiveMixin):
             If you want to use a constant term, it should be included in ``x``.
         y : numpy ndarray
             A 1-dimensional float array whose size is ``sample_size``.
-        max_itr : int, optional
-            Maximum number of VB iterations per initialization, by default ``100``.
-        num_init : int, optional
-            Number of random restarts, by default ``10``.
-        tolerance : float, optional
-            Convergence threshold on relative change of VL, by default ``1.0e-8``.
         loss : str, optional
             Loss function underlying the Bayes risk function, by default ``"squared"``.
+        max_itr : int, optional
+            Maximum number of VB iterations, by default ``100``.
+        tolerance : float, optional
+            Convergence threshold on relative change of VL, by default ``1.0e-8``.
 
         Returns
         -------
@@ -1057,7 +1064,6 @@ class LearnModel(base.Posterior, base.PredictiveMixin):
             x,
             y,
             max_itr=max_itr,
-            num_init=num_init,
             tolerance=tolerance,
             warm_start=True
         )
