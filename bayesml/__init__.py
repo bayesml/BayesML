@@ -13,6 +13,7 @@ from . import hiddenmarkovnormal
 from . import logisticregression
 from . import linearregressionmixture
 from . import sparselinearregression
+from . import sparselogisticregression
 
 __all__ = ['bernoulli',
            'categorical',
@@ -29,4 +30,5 @@ __all__ = ['bernoulli',
            'logisticregression',
            'linearregressionmixture',
            'sparselinearregression',
+           'sparselogisticregression',
            ]
